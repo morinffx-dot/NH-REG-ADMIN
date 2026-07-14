@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>NH ESPORTS — Admin Portal | Guild Leader Verifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{-webkit-tap-highlight-color:rgba(0,0,0,0);box-sizing:border-box;margin:0;padding:0;}
+button,a,div,span,input,textarea,select,label{outline:none;-webkit-tap-highlight-color:transparent;}
+img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;}
+body{user-select:none;-webkit-user-select:none;font-family:'Rajdhani',sans-serif;background:#ffffff;color:#0a0a1a;overflow-x:hidden;}
+input,textarea{user-select:text;-webkit-user-select:text;}
+:focus{outline:none;}
+button,a,.card,.item{cursor:pointer;}
+:root{
+  --blue:#1a6fff;--blue-dark:#0d4fd4;--blue-light:#4d8fff;--blue-pale:#e8f0ff;
+  --black:#0a0a1a;--white:#ffffff;--gray:#f4f6fb;--gray2:#e8ecf5;
+  --text:#0a0a1a;--text2:#4a5280;--border:#d0d8f0;
+  --green:#00c853;--orange:#ff6b00;--red:#ff3b3b;
+}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.loader-logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(36px,10vw,72px);letter-spacing:-2px;display:flex;align-items:center;gap:4px;}
+.loader-logo .s-letter{display:inline-block;opacity:0;transform:translateY(20px) scale(0.8);animation:sReveal 0.9s cubic-bezier(0.34,1.56,0.64,1) 0.1s forwards;}
+.loader-logo .p-letter{display:inline-block;opacity:0;transform:translateY(20px);animation:sReveal 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.35s forwards;}
+.loader-logo .era-text{display:inline-block;opacity:0;transform:translateX(10px);animation:fadeSlide 0.6s ease 0.8s forwards;color:var(--blue);margin-left:8px;font-size:0.45em;letter-spacing:4px;}
+.loader-bar{width:180px;height:2px;background:var(--gray2);margin-top:24px;border-radius:2px;overflow:hidden;}
+.loader-bar-fill{height:100%;width:0;background:var(--blue);border-radius:2px;animation:barFill 1.4s ease 0.3s forwards;}
+@keyframes sReveal{0%{opacity:0;transform:translateY(20px) scale(0.8);}60%{opacity:1;transform:translateY(-4px) scale(1.05);}100%{opacity:1;transform:translateY(0) scale(1);}}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+@keyframes barFill{from{width:0;}to{width:100%;}}
+
+/* NAVBAR */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1.5px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:16px;letter-spacing:1px;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:2px;}
+.nav-logo .era{color:var(--blue);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.icon-btn{width:34px;height:34px;border-radius:8px;background:var(--gray);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);}
+.logout-btn{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;padding:7px 14px;border:1.5px solid var(--black);background:transparent;color:var(--black);border-radius:4px;letter-spacing:1px;transition:all 0.2s;}
+.logout-btn:hover{background:var(--black);color:#fff;}
+
+/* HERO */
+.hero{position:relative;min-height:28vw;max-height:180px;overflow:hidden;background:#0a0a1a;display:flex;align-items:flex-end;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,26,0.2) 0%,rgba(10,10,26,0.85) 100%);}
+.hero-content{position:relative;z-index:1;padding:20px;width:100%;}
+.hero-tag{display:inline-flex;align-items:center;background:var(--blue);color:#fff;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;padding:4px 10px;border-radius:2px;margin-bottom:8px;}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,32px);font-weight:900;color:#fff;line-height:1.05;letter-spacing:-0.5px;}
+.hero-title span{color:var(--blue);}
+.hero-sub{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:4px;color:rgba(255,255,255,0.5);margin-top:4px;text-transform:uppercase;}
+
+/* SECTION */
+.section{padding:20px 16px;max-width:1100px;margin:0 auto;}
+.section-title{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* PANEL */
+.panel-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:24px;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--gray);border-radius:12px;padding:16px 18px;border:1px solid var(--border);}
+.stat-value{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:800;color:var(--black);}
+.stat-label{font-size:11px;color:var(--text2);letter-spacing:1px;margin-top:2px;}
+
+/* SEARCH */
+.search-box{width:100%;max-width:420px;margin-bottom:16px;}
+.search-input{width:100%;background:var(--gray);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--black);}
+.search-input:focus{border-color:var(--blue);background:#fff;}
+
+/* LIST */
+.list-container{max-height:620px;overflow-y:auto;padding-right:6px;}
+.reg-card{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;transition:all 0.2s;cursor:pointer;}
+.reg-card:hover{border-color:var(--blue);box-shadow:0 4px 12px rgba(26,111,255,0.08);}
+.reg-card .logo-thumb{width:96px;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--border);flex-shrink:0;background:var(--gray2);position:relative;}
+.reg-card .logo-thumb img{width:100%;height:100%;object-fit:contain;position:relative;z-index:1;opacity:0;transition:opacity .3s ease;}
+.reg-info{flex:1;min-width:0;}
+.reg-name{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--black);margin-bottom:2px;}
+.reg-guild{font-size:14px;color:var(--text2);font-weight:600;}
+.reg-meta{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
+.reg-meta span{font-size:11px;color:var(--text2);background:var(--gray);padding:2px 8px;border-radius:4px;}
+.status-badge{display:inline-flex;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:5px 12px;border-radius:20px;text-transform:uppercase;align-self:flex-start;margin-left:auto;}
+.status-pending{background:rgba(255,107,0,0.1);color:#ff6b00;border:1.5px solid rgba(255,107,0,0.35);}
+.status-confirmed{background:rgba(0,200,83,0.1);color:#00c853;border:1.5px solid rgba(0,200,83,0.35);}
+.status-rejected{background:rgba(255,59,59,0.1);color:#ff3b3b;border:1.5px solid rgba(255,59,59,0.35);}
+
+/* SHIMMER (logo loading placeholder) */
+.shimmer{position:absolute;inset:0;background:linear-gradient(100deg,#e8ecf5 30%,#f6f8fc 50%,#e8ecf5 70%);background-size:200% 100%;animation:shimmerMove 1.4s ease-in-out infinite;border-radius:inherit;}
+@keyframes shimmerMove{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,10,26,0.55);z-index:300;opacity:0;pointer-events:none;transition:opacity 0.25s;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;transform:translateY(24px) scale(0.97);opacity:0;transition:transform 0.3s cubic-bezier(0.4,0,0.2,1),opacity 0.3s;}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1);opacity:1;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 0;}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;color:var(--black);}
+.modal-close-btn{width:30px;height:30px;border-radius:50%;background:var(--gray);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.modal-body{padding:20px 22px 28px;}
+
+/* DETAIL ROWS */
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--gray2);gap:12px;}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{font-size:11px;color:var(--text2);font-weight:600;letter-spacing:0.5px;flex-shrink:0;width:130px;}
+.detail-value{font-size:15px;font-weight:600;color:var(--black);word-break:break-all;}
+.detail-value a{color:var(--blue);text-decoration:none;}
+
+/* ACTION BUTTONS */
+.action-btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+.action-btn{flex:1;min-width:110px;padding:13px 10px;border:none;border-radius:10px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.action-btn.confirm{background:#00c853;color:#fff;}
+.action-btn.confirm:hover{background:#00a844;}
+.action-btn.reject{background:#ff3b3b;color:#fff;}
+.action-btn.reject:hover{background:#d63030;}
+.action-btn.delete{background:#6b7280;color:#fff;}
+.action-btn.delete:hover{background:#4b5563;}
+
+/* PASSKEY SCREEN */
+.passkey-screen{position:fixed;inset:0;background:#fff;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+.passkey-card{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:32px 28px;max-width:380px;width:100%;text-align:center;}
+.passkey-title{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:800;letter-spacing:1px;margin-bottom:8px;}
+.passkey-sub{font-size:13px;color:var(--text2);margin-bottom:24px;}
+.passkey-input{width:100%;background:var(--gray);border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;text-align:center;letter-spacing:3px;}
+.passkey-input:focus{border-color:var(--blue);}
+.passkey-btn{width:100%;margin-top:16px;background:var(--blue);color:#fff;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;padding:14px;border:none;border-radius:10px;transition:background 0.2s;}
+.passkey-btn:hover{background:var(--blue-dark);}
+.passkey-btn:disabled{background:var(--gray2);color:var(--text2);pointer-events:none;}
+.passkey-error{color:#ff3b3b;font-size:12px;margin-top:10px;display:none;}
+
+/* CHANGE PASSKEY MODAL fields reuse .field-input style */
+.field{margin-bottom:16px;text-align:left;}
+.field-label{display:block;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px;}
+.field-input{width:100%;background:var(--gray);border:1.5px solid var(--border);border-radius:8px;padding:13px 14px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--black);}
+.field-input:focus{border-color:var(--blue);background:#fff;}
+.primary-btn{width:100%;background:var(--blue);color:#fff;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;padding:14px;border:none;border-radius:8px;text-transform:uppercase;margin-top:6px;}
+.primary-btn:hover{background:var(--blue-dark);}
+.primary-btn:disabled{background:var(--gray2);color:var(--text2);pointer-events:none;}
+.inline-error{color:#ff3b3b;font-size:12px;margin-top:8px;display:none;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:#fff;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:1px;padding:12px 20px;border-radius:8px;z-index:999;opacity:0;transition:all 0.3s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">
+    <span class="s-letter" style="color:#1a6fff;">N</span>
+    <span class="p-letter">H</span>
+    <span class="era-text">ESPORTS</span>
+  </div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- PASSKEY LOGIN -->
+<div id="passkey-screen" class="passkey-screen">
+  <div class="passkey-card">
+    <div class="loader-logo" style="justify-content:center;margin-bottom:12px;font-size:28px;">
+      <span style="color:#1a6fff;">N</span><span>H</span>
+    </div>
+    <div class="passkey-title">ADMIN ACCESS</div>
+    <div class="passkey-sub">Guild Leader Verification Portal<br>NH ESPORTS • NH MAC</div>
+
+    <input type="password" id="passkey-input" class="passkey-input" placeholder="ENTER ADMIN PASSKEY" autocomplete="off">
+    <button class="passkey-btn" id="passkey-unlock-btn" onclick="checkPasskey()">UNLOCK ADMIN DASHBOARD</button>
+    <div id="passkey-error" class="passkey-error">Invalid passkey. Please try again.</div>
+
+    <div style="margin-top:20px;font-size:10px;color:var(--text2);opacity:0.6;">Authorized personnel only</div>
+  </div>
+</div>
+
+<!-- MAIN ADMIN CONTENT (hidden until passkey) -->
+<div id="admin-content" style="display:none;">
+  <nav>
+    <a href="#" class="nav-logo">NH <span class="era">ESPORTS</span></a>
+    <div class="nav-right">
+      <button class="icon-btn" title="Change admin passkey" onclick="openChangePasskeyModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </button>
+      <button class="logout-btn" onclick="logoutAdmin()">LOGOUT</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-overlay"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0a0a1a 0%,#0d1a40 50%,#050510 100%);"></div>
+    <div class="hero-content">
+      <div class="hero-tag">AUTHORIZED ADMIN ONLY</div>
+      <div class="hero-title">GUILD LEADER <span>VERIFICATIONS</span></div>
+      <div class="hero-sub">NH ESPORTS • NH MAC TOURNAMENT MANAGEMENT</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">ALL SUBMISSIONS <span id="total-count" style="margin-left:8px;color:var(--blue);font-size:12px;"></span></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-pending">0</div>
+        <div class="stat-label">PENDING REVIEW</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-confirmed">0</div>
+        <div class="stat-label">CONFIRMED</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-rejected">0</div>
+        <div class="stat-label">REJECTED</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">TOTAL APPLICATIONS</div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="search-input" class="search-input" placeholder="Search by name, guild, UID or WhatsApp...">
+    </div>
+
+    <div class="list-container" id="registrations-list">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">GUILD LEADER DETAILS</div>
+      <button class="modal-close-btn" onclick="closeModal('detail-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Dynamic content injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PASSKEY MODAL -->
+<div class="modal-overlay" id="change-passkey-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">CHANGE ADMIN PASSKEY</div>
+      <button class="modal-close-btn" onclick="closeModal('change-passkey-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">CURRENT PASSKEY</label>
+        <input type="password" id="cp-current" class="field-input" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label">NEW PASSKEY</label>
+        <input type="password" id="cp-new" class="field-input" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label">CONFIRM NEW PASSKEY</label>
+        <input type="password" id="cp-confirm" class="field-input" autocomplete="off">
+      </div>
+      <button class="primary-btn" id="cp-save-btn" onclick="saveNewPasskey()">SAVE NEW PASSKEY</button>
+      <div id="cp-error" class="inline-error"></div>
+      <div style="margin-top:14px;font-size:11px;color:var(--text2);line-height:1.5;">
+        This updates the passkey for everyone who opens this admin page — it's stored centrally, not just on this device.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+import { getFirestore, collection, onSnapshot, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+/* FIREBASE CONFIG — shared with the guild leader verification page */
+const firebaseConfig = {
+  apiKey: "AIzaSyDSArVM2s6emw5QzPb_Qdok2ndhEPEX9QY",
+  authDomain: "nh-leaders.firebaseapp.com",
+  projectId: "nh-leaders",
+  storageBucket: "nh-leaders.firebasestorage.app",
+  messagingSenderId: "214918232235",
+  appId: "1:214918232235:web:673b5b78d1f1fc38ae1fee"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const COLLECTION = 'guild_leader_verifications';
+const CONFIG_DOC = 'app_config/admin';       // stores { passkeyHash }
+const DEFAULT_PASSKEY = 'nhmac-admin-2026';  // used only until a passkey is set in Firestore
+
+let allRegistrations = [];
+let currentDocId = null;
+let currentData = null;
+let listenerUnsub = null;
+
+/* ============ LOADER ============ */
+setTimeout(() => {
+  const l = document.getElementById('loader');
+  l.style.transition = 'opacity 0.5s';
+  l.style.opacity = '0';
+  setTimeout(() => { l.style.display = 'none'; }, 400);
+}, 1600);
+
+/* ============ SHA-256 helper (so the passkey isn't stored in plain text) ============ */
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function getStoredPasskeyHash() {
+  try {
+    const snap = await getDoc(doc(db, CONFIG_DOC));
+    if (snap.exists() && snap.data().passkeyHash) return snap.data().passkeyHash;
+  } catch (e) {
+    console.warn('Could not read stored passkey, falling back to default', e);
+  }
+  return null; // no custom passkey set yet — fall back to DEFAULT_PASSKEY
+}
+
+/* ============ PASSKEY LOGIN ============ */
+window.checkPasskey = async function() {
+  const btn = document.getElementById('passkey-unlock-btn');
+  const input = document.getElementById('passkey-input').value.trim();
+  const errorEl = document.getElementById('passkey-error');
+  errorEl.style.display = 'none';
+
+  btn.disabled = true;
+  btn.textContent = 'CHECKING…';
+
+  try {
+    const storedHash = await getStoredPasskeyHash();
+    const inputHash = await sha256(input);
+    const valid = storedHash ? (inputHash === storedHash) : (input === DEFAULT_PASSKEY);
+
+    if (valid) {
+      document.getElementById('passkey-screen').style.display = 'none';
+      document.getElementById('admin-content').style.display = 'block';
+      localStorage.setItem('nh_admin_unlocked', 'true');
+      loadRegistrations();
+    } else {
+      errorEl.textContent = 'Invalid passkey. Please try again.';
+      errorEl.style.display = 'block';
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'UNLOCK ADMIN DASHBOARD';
+  }
+};
+
+// Auto-unlock if already logged in this session
+if (localStorage.getItem('nh_admin_unlocked') === 'true') {
+  document.getElementById('passkey-screen').style.display = 'none';
+  document.getElementById('admin-content').style.display = 'block';
+  setTimeout(() => loadRegistrations(), 300);
+}
+
+window.logoutAdmin = function() {
+  localStorage.removeItem('nh_admin_unlocked');
+  location.reload();
+};
+
+/* ============ CHANGE PASSKEY ============ */
+window.openChangePasskeyModal = function() {
+  document.getElementById('cp-current').value = '';
+  document.getElementById('cp-new').value = '';
+  document.getElementById('cp-confirm').value = '';
+  document.getElementById('cp-error').style.display = 'none';
+  openModal('change-passkey-modal');
+};
+
+window.saveNewPasskey = async function() {
+  const current = document.getElementById('cp-current').value.trim();
+  const next = document.getElementById('cp-new').value.trim();
+  const confirmVal = document.getElementById('cp-confirm').value.trim();
+  const errEl = document.getElementById('cp-error');
+  const btn = document.getElementById('cp-save-btn');
+  errEl.style.display = 'none';
+
+  if (!current || !next || !confirmVal) {
+    errEl.textContent = 'Fill in all three fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (next !== confirmVal) {
+    errEl.textContent = 'New passkey and confirmation do not match.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (next.length < 6) {
+    errEl.textContent = 'New passkey should be at least 6 characters.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'SAVING…';
+
+  try {
+    const storedHash = await getStoredPasskeyHash();
+    const currentHash = await sha256(current);
+    const validCurrent = storedHash ? (currentHash === storedHash) : (current === DEFAULT_PASSKEY);
+
+    if (!validCurrent) {
+      errEl.textContent = 'Current passkey is incorrect.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const newHash = await sha256(next);
+    await setDoc(doc(db, CONFIG_DOC), { passkeyHash: newHash });
+
+    showToast('PASSKEY UPDATED');
+    closeModal('change-passkey-modal');
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = 'Could not save the new passkey. Try again.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SAVE NEW PASSKEY';
+  }
+};
+
+/* ============ LOAD & RENDER REGISTRATIONS (Real-time) ============ */
+function loadRegistrations() {
+  const q = query(collection(db, COLLECTION), orderBy('submittedAt', 'desc'));
+
+  if (listenerUnsub) listenerUnsub();
+  listenerUnsub = onSnapshot(q, (snapshot) => {
+    allRegistrations = [];
+    snapshot.forEach(docSnap => {
+      allRegistrations.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    renderList(allRegistrations);
+    updateStats(allRegistrations);
+  }, (err) => {
+    console.error(err);
+    showToast('FAILED TO LOAD — CHECK FIRESTORE RULES');
+  });
+}
+
+function updateStats(data) {
+  const pending = data.filter(d => d.status === 'pending').length;
+  const confirmed = data.filter(d => d.status === 'confirmed').length;
+  const rejected = data.filter(d => d.status === 'rejected').length;
+
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('stat-confirmed').textContent = confirmed;
+  document.getElementById('stat-rejected').textContent = rejected;
+  document.getElementById('stat-total').textContent = data.length;
+  document.getElementById('total-count').textContent = `(${data.length})`;
+}
+
+function renderList(data) {
+  const container = document.getElementById('registrations-list');
+  container.innerHTML = '';
+
+  if (data.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text2);">No registrations found.</div>`;
+    return;
+  }
+
+  data.forEach(reg => {
+    const time = reg.submittedAt?.toDate ? reg.submittedAt.toDate().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : 'Just now';
+
+    const card = document.createElement('div');
+    card.className = 'reg-card';
+    card.innerHTML = `
+      <div class="logo-thumb">
+        ${reg.guildLogoUrl ? `<div class="shimmer"></div><img src="${escapeHtml(reg.guildLogoUrl)}" alt="Logo" onload="this.style.opacity=1;this.previousElementSibling.style.display='none';" onerror="this.previousElementSibling.style.display='none';">` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;color:#999;">NO LOGO</div>`}
+      </div>
+      <div class="reg-info">
+        <div class="reg-name">${escapeHtml(reg.leaderName || 'Unknown Leader')}</div>
+        <div class="reg-guild">${escapeHtml(reg.guildName || 'No Guild')}</div>
+        <div class="reg-meta">
+          <span>UID: ${escapeHtml(reg.leaderUID || '—')}</span>
+          <span>${time}</span>
+        </div>
+      </div>
+      <div class="status-badge status-${reg.status || 'pending'}">${(reg.status || 'pending').toUpperCase()}</div>
+    `;
+
+    card.onclick = () => openDetailModal(reg.id, reg);
+    container.appendChild(card);
+  });
+}
+
+/* Search */
+document.getElementById('search-input').addEventListener('input', (e) => {
+  const term = e.target.value.toLowerCase().trim();
+  const filtered = allRegistrations.filter(r =>
+    (r.leaderName || '').toLowerCase().includes(term) ||
+    (r.guildName || '').toLowerCase().includes(term) ||
+    (r.leaderUID || '').toLowerCase().includes(term) ||
+    (r.leaderWhatsapp || '').toLowerCase().includes(term)
+  );
+  renderList(filtered);
+});
+
+/* ============ DETAIL MODAL ============ */
+window.openDetailModal = function(docId, data) {
+  currentDocId = docId;
+  currentData = data;
+
+  const modalBody = document.getElementById('modal-body');
+  const status = data.status || 'pending';
+  const time = data.submittedAt?.toDate ? data.submittedAt.toDate().toLocaleString('en-IN') : 'N/A';
+
+  modalBody.innerHTML = `
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="width:100%;max-width:260px;aspect-ratio:16/10;margin:0 auto 12px;border-radius:14px;overflow:hidden;border:2px solid var(--border);background:var(--gray2);position:relative;">
+        ${data.guildLogoUrl ? `<div class="shimmer"></div><img src="${escapeHtml(data.guildLogoUrl)}" style="width:100%;height:100%;object-fit:contain;position:relative;z-index:1;opacity:0;transition:opacity .3s ease;" onload="this.style.opacity=1;this.previousElementSibling.style.display='none';" onerror="this.previousElementSibling.style.display='none';">` :
+        `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;">NO LOGO</div>`}
+      </div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:800;">${escapeHtml(data.leaderName || '—')}</div>
+      <div style="color:var(--text2);font-size:14px;">${escapeHtml(data.guildName || '—')}</div>
+    </div>
+
+    <div class="detail-row">
+      <div class="detail-label">STATUS</div>
+      <div><span class="status-badge status-${status}" style="font-size:10px;padding:6px 14px;">${status.toUpperCase()}</span></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">FREE FIRE UID</div>
+      <div class="detail-value">${escapeHtml(data.leaderUID || '—')}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">WHATSAPP</div>
+      <div class="detail-value"><a href="https://wa.me/${encodeURIComponent((data.leaderWhatsapp || '').replace('+',''))}" target="_blank">${escapeHtml(data.leaderWhatsapp || '—')}</a></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">GUILD NAME</div>
+      <div class="detail-value">${escapeHtml(data.guildName || '—')}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">SUBMITTED ON</div>
+      <div class="detail-value" style="font-size:13px;">${time}</div>
+    </div>
+
+    <div class="action-btns">
+      <button class="action-btn confirm" onclick="confirmLeader()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        CONFIRM
+      </button>
+      <button class="action-btn reject" onclick="rejectLeader()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        REJECT
+      </button>
+      <button class="action-btn delete" onclick="deleteLeader()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2 2 2 0 012 2v2"></path></svg>
+        DELETE
+      </button>
+    </div>
+  `;
+
+  document.getElementById('detail-modal').classList.add('open');
+};
+
+window.openModal = (id) => document.getElementById(id).classList.add('open');
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+/* ============ ACTIONS ============ */
+window.confirmLeader = async function() {
+  if (!currentDocId || !currentData) return;
+
+  try {
+    await updateDoc(doc(db, COLLECTION, currentDocId), { status: 'confirmed' });
+
+    const phone = (currentData.leaderWhatsapp || '').replace(/[^0-9]/g, '');
+    const message = `✅ Leader Verified!
+
+🎉 Congratulations! Your verification has been completed successfully.
+
+🔗 Join the Official Leaders Group:
+https://chat.whatsapp.com/IPDkI3GEl93GmTYKUjAYr2?s=cl&p=a&ilr=4
+
+📢 Follow the NH MAC TT 🇮🇳 WhatsApp Channel for all tournament updates:
+https://whatsapp.com/channel/0029VbCV7TqLo4hlM05Vn53h`;
+
+    const waLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(waLink, '_blank');
+
+    showToast('CONFIRMED + WhatsApp opened');
+    closeModal('detail-modal');
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to confirm');
+  }
+};
+
+window.rejectLeader = async function() {
+  if (!currentDocId) return;
+  if (!confirm('Reject this verification?')) return;
+
+  try {
+    await updateDoc(doc(db, COLLECTION, currentDocId), { status: 'rejected' });
+    showToast('Verification REJECTED');
+    closeModal('detail-modal');
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to reject');
+  }
+};
+
+window.deleteLeader = async function() {
+  if (!currentDocId) return;
+  if (!confirm('Permanently DELETE this application? This cannot be undone.')) return;
+
+  try {
+    await deleteDoc(doc(db, COLLECTION, currentDocId));
+    showToast('Application DELETED');
+    closeModal('detail-modal');
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to delete');
+  }
+};
+
+/* Toast */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+</script>
+</body>
+</html>
